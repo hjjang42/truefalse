@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사업자등록 진위·상태 확인</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #d8e0ec;
+      --text: #1a2433;
+      --muted: #5c6b80;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 240px);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      flex: 1;
+      min-width: 180px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .panel.active { display: block; }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .panel .desc {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    label span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      background: #fbfcfe;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--text);
+    }
+
+    .result {
+      margin-top: 22px;
+      display: none;
+    }
+
+    .result.show { display: block; }
+
+    .alert {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      line-height: 1.55;
+      font-size: 0.95rem;
+    }
+
+    .alert.success { background: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    .alert.error { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+    .alert.warn { background: var(--warn-bg); color: #92400e; border: 1px solid #fde68a; }
+    .alert.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card h3 {
+      margin: 0;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+    }
+
+    dt, dd {
+      margin: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 0.94rem;
+    }
+
+    dt {
+      background: #fbfdff;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    dd {
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    dl div:last-child dt,
+    dl div:last-child dd {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.no { background: #fee2e2; color: #991b1b; }
+
+    .loading {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .loading.show { display: block; }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      dl { grid-template-columns: 1fr; }
+      dt { border-bottom: none; padding-bottom: 4px; }
+      dd { padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>사업자등록 진위·상태 확인</h1>
+      <p>국세청 사업자등록정보 API를 통해 등록 상태와 진위 여부를 확인합니다.</p>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="status" type="button">① 상태 조회</button>
+      <button class="tab" data-tab="validate" type="button">② 진위 확인</button>
+      <button class="tab" data-tab="partial" type="button">③ 부분 입력 검증</button>
+    </div>
+
+    <!-- 1. 상태 조회 -->
+    <section class="panel active" id="panel-status">
+      <h2>사업자등록 상태 조회</h2>
+      <p class="desc">사업자등록번호만 입력하면 납세자 상태, 과세 유형, 폐업일 등을 조회합니다.</p>
+      <form id="form-status">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="status-bno">사업자등록번호 <span>(10자리, '-' 제외)</span></label>
+            <input id="status-bno" name="b_no" inputmode="numeric" maxlength="12" placeholder="예: 1234567890" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" type="submit">상태 조회</button>
+          <button class="btn-secondary" type="reset">초기화</button>
+        </div>
+      </form>
+      <div class="loading" id="loading-status">조회 중...</div>
+      <div class="result" id="result-status"></div>
+    </section>
+
+    <!-- 2. 진위 확인 -->
+    <section class="panel" id="panel-validate">
+      <h2>사업자등록 진위 확인</h2>
+      <p class="desc">사업자등록번호와 대표자성명을 입력해 등록 정보와 일치하는지 확인합니다. 정확한 진위 확인을 위해 개업일자 입력을 권장합니다.</p>
+      <form id="form-validate">
+        <div class="form-grid">
+          <div class="field">
+            <label for="val-bno">사업자등록번호 <span>(필수)</span></label>
+            <input id="val-bno" name="b_no" inputmode="numeric" maxlength="12" placeholder="1234567890" required />
+          </div>
+          <div class="field">
+            <label for="val-pnm">대표자성명 <span>(필수)</span></label>
+            <input id="val-pnm" name="p_nm" placeholder="홍길동" required />
+          </div>
+          <div class="field">
+            <label for="val-start">개업일자 <span>(YYYYMMDD, 진위확인 권장)</span></label>
+            <input id="val-start" name="start_dt" inputmode="numeric" maxlength="10" placeholder="20000101" />
+          </div>
+          <div class="field">
+            <label for="val-bnm">상호 <span>(선택)</span></label>
+            <input id="val-bnm" name="b_nm" placeholder="(주)예시" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" type="submit">진위 확인</button>
+          <button class="btn-secondary" type="reset">초기화</button>
+        </div>
+      </form>
+      <div class="loading" id="loading-validate">확인 중...</div>
+      <div class="result" id="result-validate"></div>
+    </section>
+
+    <!-- 3. 부분 입력 -->
+    <section class="panel" id="panel-partial">
+      <h2>부분 입력 교차 검증</h2>
+      <p class="desc">사업자등록번호 또는 대표자성명 중 하나만 입력해도 가능한 범위에서 조회합니다. (대표자성명 단독 조회는 API 제한으로 지원되지 않습니다.)</p>
+      <form id="form-partial">
+        <div class="form-grid">
+          <div class="field">
+            <label for="part-bno">사업자등록번호</label>
+            <input id="part-bno" name="b_no" inputmode="numeric" maxlength="12" placeholder="번호만 입력 가능" />
+          </div>
+          <div class="field">
+            <label for="part-pnm">대표자성명</label>
+            <input id="part-pnm" name="p_nm" placeholder="단독 조회 불가" />
+          </div>
+          <div class="field full">
+            <label for="part-start">개업일자 <span>(번호+성명 입력 시 진위확인용, 선택)</span></label>
+            <input id="part-start" name="start_dt" inputmode="numeric" maxlength="10" placeholder="20000101" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" type="submit">조회 / 검증</button>
+          <button class="btn-secondary" type="reset">초기화</button>
+        </div>
+      </form>
+      <div class="loading" id="loading-partial">처리 중...</div>
+      <div class="result" id="result-partial"></div>
+    </section>
+
+    <footer>
+      데이터 출처: 국세청 사업자등록정보 진위확인 및 상태조회 API (공공데이터포털)<br />
+      API 키는 서버 환경변수(<code>ODCLOUD_SERVICE_KEY</code>)로 관리됩니다.
+    </footer>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const panels = document.querySelectorAll(".panel");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(`panel-${tab.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    function onlyDigits(value) {
+      return (value || "").replace(/\D/g, "");
+    }
+
+    async function postJson(url, body) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "요청 처리 중 오류가 발생했습니다.");
+      }
+      return data;
+    }
+
+    function renderStatusCard(item, title) {
+      if (!item) return "";
+      const codePair = (code, label) =>
+        `${code || "-"} · ${label || "-"}`;
+
+      return `
+        <div class="card">
+          <h3>${title || "조회 결과"}</h3>
+          <dl>
+            <div><dt>사업자등록번호</dt><dd>${item.b_no || "-"}</dd></div>
+            <div><dt>납세자 상태</dt><dd>${codePair(item.b_stt_cd, item.b_stt_label || item.b_stt)}</dd></div>
+            <div><dt>과세 유형</dt><dd>${codePair(item.tax_type_cd, item.tax_type_label || item.tax_type)}</dd></div>
+            <div><dt>직전 과세 유형</dt><dd>${codePair(item.rbf_tax_type_cd, item.rbf_tax_type_label || item.rbf_tax_type)}</dd></div>
+            <div><dt>폐업일</dt><dd>${item.end_dt_label || item.end_dt || "-"}</dd></div>
+            <div><dt>단위과세전환폐업</dt><dd>${item.utcc_yn || "-"}</dd></div>
+            <div><dt>최근 과세유형 전환일</dt><dd>${item.tax_type_change_dt_label || item.tax_type_change_dt || "-"}</dd></div>
+            <div><dt>세금계산서 적용일</dt><dd>${item.invoice_apply_dt_label || item.invoice_apply_dt || "-"}</dd></div>
+          </dl>
+        </div>
+      `;
+    }
+
+    function renderValidationCard(data) {
+      const item = data.data || {};
+      const status = item.status || data.data || {};
+      const verified = data.verified;
+      const badge = verified
+        ? '<span class="badge ok">진위 일치</span>'
+        : data.found === false
+          ? '<span class="badge no">미등록</span>'
+          : '<span class="badge no">불일치</span>';
+
+      let html = `<div class="alert ${verified ? "success" : data.found === false ? "error" : "warn"}">${badge} ${data.message || ""}</div>`;
+
+      if (item.valid) {
+        html += `
+          <div class="card" style="margin-bottom:16px">
+            <h3>진위확인 결과</h3>
+            <dl>
+              <div><dt>검증 코드</dt><dd>${item.valid} (${item.valid_label || "-"})</dd></div>
+              <div><dt>사업자등록번호</dt><dd>${item.b_no || "-"}</dd></div>
+              ${item.valid_msg ? `<div><dt>메시지</dt><dd>${item.valid_msg}</dd></div>` : ""}
+            </dl>
+          </div>
+        `;
+      }
+
+      if (status && status.b_no) {
+        html += renderStatusCard(status, "등록 상태 상세");
+      } else if (data.data && data.data.b_stt_cd) {
+        html += renderStatusCard(data.data, "등록 상태 상세");
+      }
+
+      return html;
+    }
+
+    function showResult(el, html) {
+      el.innerHTML = html;
+      el.classList.add("show");
+    }
+
+    function setLoading(id, on) {
+      document.getElementById(id).classList.toggle("show", on);
+    }
+
+    document.getElementById("form-status").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resultEl = document.getElementById("result-status");
+      resultEl.classList.remove("show");
+      setLoading("loading-status", true);
+
+      try {
+        const b_no = onlyDigits(document.getElementById("status-bno").value);
+        const data = await postJson("/api/status", { b_no });
+
+        if (!data.found) {
+          showResult(resultEl, `<div class="alert error">${data.message}</div>`);
+        } else {
+          showResult(
+            resultEl,
+            `<div class="alert success">등록된 사업자입니다.</div>${renderStatusCard(data.data, "상태 조회 결과")}`
+          );
+        }
+      } catch (err) {
+        showResult(resultEl, `<div class="alert error">${err.message}</div>`);
+      } finally {
+        setLoading("loading-status", false);
+      }
+    });
+
+    document.getElementById("form-validate").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resultEl = document.getElementById("result-validate");
+      resultEl.classList.remove("show");
+      setLoading("loading-validate", true);
+
+      try {
+        const body = {
+          b_no: onlyDigits(document.getElementById("val-bno").value),
+          p_nm: document.getElementById("val-pnm").value.trim(),
+          start_dt: onlyDigits(document.getElementById("val-start").value),
+          b_nm: document.getElementById("val-bnm").value.trim(),
+        };
+        const data = await postJson("/api/validate", body);
+        showResult(resultEl, renderValidationCard(data));
+      } catch (err) {
+        showResult(resultEl, `<div class="alert error">${err.message}</div>`);
+      } finally {
+        setLoading("loading-validate", false);
+      }
+    });
+
+    document.getElementById("form-partial").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resultEl = document.getElementById("result-partial");
+      resultEl.classList.remove("show");
+      setLoading("loading-partial", true);
+
+      try {
+        const body = {
+          b_no: onlyDigits(document.getElementById("part-bno").value),
+          p_nm: document.getElementById("part-pnm").value.trim(),
+          start_dt: onlyDigits(document.getElementById("part-start").value),
+        };
+        const data = await postJson("/api/partial", body);
+
+        if (data.supported === false) {
+          showResult(resultEl, `<div class="alert warn">${data.message}</div>`);
+          return;
+        }
+
+        if (!data.found) {
+          showResult(resultEl, `<div class="alert error">${data.message}</div>`);
+          return;
+        }
+
+        if (data.mode === "number_only") {
+          showResult(
+            resultEl,
+            `<div class="alert success">${data.message}</div>${renderStatusCard(data.data, "번호 단독 조회 결과")}`
+          );
+          return;
+        }
+
+        showResult(resultEl, renderValidationCard(data));
+      } catch (err) {
+        showResult(resultEl, `<div class="alert error">${err.message}</div>`);
+      } finally {
+        setLoading("loading-partial", false);
+      }
+    });
+  </script>
+</body>
+</html>
